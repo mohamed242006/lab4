@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+
+
+<head>
+
+    <title> To-Do App</title>
+
+    <style>
+        body {
+            background-color: rgb(145, 168, 93);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 600px;
+
+        }
+
+        .container {
+            max-width: 600px;
+            background-color: white;
+            border-radius: 10px;
+
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        input.inputarea {
+
+            padding: 10px;
+            border-radius: 5px;
+
+        }
+
+        button {
+
+
+            background-color: rgba(110, 83, 206, 0.688);
+            color: white;
+
+            margin: 5px;
+        }
+
+
+        ul.todolist {
+            list-style-type: none;
+
+
+        }
+
+        li {
+            background-color: #f3f3f3;
+            padding: 10px;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>TO-DO App</h1>
+
+        <div>
+            <input placeholder="What task would u like to add?" class="inputarea">
+            <button class="addbutton">Add</button>
+        </div>
+
+        <div>
+            <button>All</button>
+            <button>Active</button>
+            <button>Completed</button>
+        </div>
+
+        <ul class="todolist"></ul>
+    </div>
+
+    <script>
+        const list = document.querySelector('.todolist');
+        const addbutton = document.querySelector('.addbutton');
+        const inputarea = document.querySelector('.inputarea');
+        const filterButtons = document.querySelectorAll('.filter-btn');
+
+        let todoarray = [];
+        let currentFilter = 'all';
+
+        addbutton.addEventListener('click', addtodoitems);
+        filterButtons.forEach(btn =>
+            btn.addEventListener('click', () => {
+                currentFilter = btn.dataset.filter;
+                render();
+            })
+        );
+
+        function render() {
+            list.innerHTML = '';
+
+
+            let filtered = todoarray.filter(todo => {
+                if (currentFilter === 'active') return !todo.isCompleted;
+                if (currentFilter === 'completed') return todo.isCompleted;
+                return true;
+            });
+
+            filtered.forEach(todo => {
+                const li = document.createElement('li');
+                li.textContent = todo.text;
+                if (todo.isCompleted) li.classList.add('completed');
+
+
+                const completebtn = document.createElement('button');
+                completebtn.textContent = todo.isCompleted ? "Uncomplete" : "Complete";
+                completebtn.classList.add('completebtn');
+                completebtn.addEventListener('click', () => toggleComplete(todo.id));
+
+
+                const deletebutton = document.createElement('button');
+                deletebutton.textContent = "Delete";
+                deletebutton.classList.add('deletebtn');
+                deletebutton.addEventListener('click', () => deleteTodo(todo.id));
+
+                li.appendChild(completebtn);
+                li.appendChild(deletebutton);
+                list.appendChild(li);
+            });
+        }
+
+        function addtodoitems() {
+            const input = inputarea.value.trim();
+            if (input === '') return;
+
+
+            todoarray.push({
+                id: Date.now(),
+                text: input,
+                isCompleted: false
+            });
+
+            inputarea.value = '';
+            render();
+        }
+
+
+        function deleteTodo(id) {
+            todoarray = todoarray.filter(todo => todo.id !== id);
+            render();
+        }
+
+
+        function toggleComplete(id) {
+            todoarray = todoarray.map(todo =>
+                todo.id === id ? { ...todo, isCompleted: !todo.isCompleted } : todo
+            );
+            render();
+        }
+    </script>
+</body>
+
+</html>
